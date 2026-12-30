@@ -4,3 +4,4 @@ torchvision>=0.19
 onnx>=1.16
 onnxscript>=0.1
 pytest>=8.0
+httpx>=0.27

@@ -2,8 +2,11 @@ import cv2
 import numpy as np
 import pytest
 
-import analyser as cli
+from fastapi.testclient import TestClient
+
+from api import creer_app
 from cacao_ia import plateforme
+from cacao_ia.analyse import analyser
 from cacao_ia.config import CLASSES, INCERTAINE, TAILLE
 from cacao_ia.images import detecter, normaliser, vignette_unique
 from cacao_ia.modele import choisir_seuil
@@ -55,17 +58,68 @@ def test_seuil():
 
 
 class FauxModele:
-    version, demo = "test", False
+    version, demo, seuil = "test", False, 0.9
 
     def predire(self, v):
         return [(INCERTAINE if i % 5 == 0 else CLASSES[i % 4], CLASSES[i % 4], .8) for i in range(len(v))]
 
 
 def test_somme_egale_n_feves():
-    d, vues, inc = cli.analyser([plateau(["normale"] * 30, RNG)] * 2, FauxModele())
+    r = analyser([plateau(["normale"] * 30, RNG)] * 2, FauxModele())
+    d = r.totaux
     assert d["n_feves"] == 60 == sum(d[k] for k in
         ("n_normales", "n_moisies", "n_ardoisees", "n_cassees", "n_incertaines"))
-    assert len(inc) == d["n_incertaines"] == 12 and len(vues) == 2
+    assert sum(f["a_verifier"] for f in r.feves) == d["n_incertaines"] == 12 and len(r.annotees) == 2
+
+
+def test_detail_par_feve():
+    r = analyser([plateau(["normale"] * 30, RNG)] * 2, FauxModele(), noms=["a.jpg", "b.jpg"])
+    assert len({f["id"] for f in r.feves}) == 60 == len(r.vignettes)
+    assert r.feves[0]["id"] == "P1-F001" and r.feves[-1]["photo"] == "b.jpg"
+    # chaque centre dessiné tombe dans exactement un cadre
+    for i in range(30):
+        cx, cy = 65 + (i % 10) * 90, 65 + (i // 10) * 90
+        cadres = [f["position"] for f in r.feves if f["photo"] == "a.jpg"]
+        assert sum(c["x"] <= cx <= c["x"] + c["largeur"] and c["y"] <= cy <= c["y"] + c["hauteur"]
+                   for c in cadres) == 1
+
+
+def jpg(img):
+    return cv2.imencode(".jpg", img)[1].tobytes()
+
+
+@pytest.fixture()
+def client():
+    return TestClient(creer_app(FauxModele(), "cle"))
+
+
+def poster(client, *contenus, cle="cle", **champs):
+    return client.post("/predictions", headers={"X-API-Key": cle}, data=champs,
+                       files=[("photos", (f"{i}.jpg", c, "image/jpeg")) for i, c in enumerate(contenus)])
+
+
+def test_api_prediction(client):
+    r = poster(client, jpg(plateau(["normale"] * 20, RNG)), n_etrangeres=3)
+    assert r.status_code == 200, r.text
+    d = r.json()
+    assert d["totaux"]["n_feves"] == len(d["feves"]) == 20 and d["totaux"]["n_etrangeres"] == 3
+    assert set(d["feves"][0]) == {"id", "photo", "classe", "confiance", "a_verifier", "position"}
+
+
+def test_api_refus(client):
+    ok, vide = jpg(plateau(["normale"], RNG)), jpg(np.full((300, 300, 3), FOND, np.uint8))
+    assert poster(client, ok, cle="autre").status_code == 401
+    assert poster(client, b"pas une image").status_code == 422
+    assert poster(client, b"").status_code == 422
+    assert poster(client, vide).status_code == 422
+    assert poster(client, *[ok] * 21).status_code == 413
+    assert client.get("/sante").json()["etat"] == "ok"
+
+
+def test_api_exige_une_cle(monkeypatch):
+    monkeypatch.delenv("IA_API_KEY", raising=False)
+    with pytest.raises(RuntimeError, match="IA_API_KEY"):
+        creer_app(FauxModele())
 
 
 def test_demo_refuse_sur_lot_reel(monkeypatch):

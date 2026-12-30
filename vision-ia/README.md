@@ -50,8 +50,35 @@ python analyser.py photo1.jpg photo2.jpg
 python analyser.py photo*.jpg --lot LOT-20270210-001 --envoyer
 ```
 Variables d'environnement : `STATION_API_KEY` (obligatoire pour l'envoi) et `PLATEFORME_URL`
-(défaut `http://localhost:8000`). `sorties/<lot>/` contient les photos annotées, `resultat.json` et
-les vignettes `a_verifier/`. Un modèle entraîné avec `--demo` ne peut pas écrire dans un lot réel.
+(défaut `http://localhost:8000`). `sorties/<lot>/` contient les photos annotées, `resultat.json`
+(totaux et détail par fève) et les vignettes `a_verifier/`. Un modèle entraîné avec `--demo` ne peut pas écrire dans un lot réel.
+
+## 4. API de prédiction
+```bash
+uvicorn api:creer_app --factory --port 8001      # documentation : http://localhost:8001/docs
+```
+Variables d'environnement : `IA_API_KEY` (obligatoire) et `MODELE_DIR` (défaut `modeles/courant`).
+
+- `GET /sante` : état et version du modèle.
+- `POST /predictions` (multipart, en-tête `X-API-Key`) : champ `photos` répété (20 photos de 20 Mo
+  au maximum), `station_id` et `n_etrangeres` facultatifs.
+```bash
+curl -H "X-API-Key: CLE" -F photos=@photo1.jpg -F photos=@photo2.jpg http://localhost:8001/predictions
+```
+Réponse (même format que `resultat.json`, exemple fictif) :
+```json
+{"totaux": {"station_id": "station-1", "n_feves": 1, "n_normales": 0, "n_moisies": 0, "n_ardoisees": 0,
+            "n_cassees": 0, "n_incertaines": 1, "n_etrangeres": 0, "modele_version": "cnn-0.1"},
+ "seuil_confiance": 0.9, "modele_demo": false,
+ "feves": [{"id": "P1-F001", "photo": "photo1.jpg", "classe": "moisie", "confiance": 0.71,
+            "a_verifier": true, "position": {"x": 120, "y": 88, "largeur": 64, "hauteur": 41}}]}
+```
+- `totaux` s'envoie tel quel à la plateforme M4 (`POST /api/lots/{code}/analyses`). L'API n'enregistre
+  rien et n'envoie rien elle-même. Si `modele_demo` est vrai, ne pas l'envoyer vers un lot réel.
+- `classe` est la classe la plus probable ; si `a_verifier` est vrai, la fève est comptée dans
+  `n_incertaines` et non dans cette classe.
+- `id` : numéro de photo puis de fève (`P1-F012`), le même numéro est écrit sur la photo annotée.
+- `position` : cadre en pixels de la photo d'origine, depuis le coin en haut à gauche.
 
 ## Pour M3 (station)
 - fond **uni et contrasté**, visible sur tout le bord de la photo ;

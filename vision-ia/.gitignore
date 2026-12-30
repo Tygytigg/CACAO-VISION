@@ -1,0 +1,6 @@
+donnees/
+modeles/
+sorties/
+__pycache__/
+.pytest_cache/
+.venv/

@@ -1,0 +1,23 @@
+{
+  "_commentaire": "Dossier du jeu public -> classe CACAO-VISION. null = image ignoree. Choix A VALIDER avec un controleur qualite.",
+  "compartmentalized brown": "normale",
+  "compartmentalized white": "normale",
+  "compartmentalized partially purple": "normale",
+  "compartmentalized purple": "normale",
+  "plated brown": "normale",
+  "plated white": "normale",
+  "plated partially purple": "normale",
+  "plated purple": "normale",
+  "compartmentalized slatty": "ardoisee",
+  "plated slatty": "ardoisee",
+  "moldered": "moisie",
+  "brittle": "cassee",
+  "flattened": null,
+  "agglutinated": null,
+  "goodbeans": "normale",
+  "mouldybeans": "moisie",
+  "slatybeans": "ardoisee",
+  "brokenbeans": "cassee",
+  "flatbeans": null,
+  "germinated": null
+}

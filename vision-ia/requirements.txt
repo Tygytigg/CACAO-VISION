@@ -1,0 +1,5 @@
+# Analyse (PC ou Raspberry Pi)
+numpy>=2.0
+opencv-python-headless>=4.9
+onnxruntime>=1.20
+requests>=2.31

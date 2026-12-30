@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#20382e">
+<meta name="description" content="Supervision et traçabilité des lots de cacao">
+<title>CACAO-VISION — Supervision</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="#/" aria-label="CACAO-VISION, tableau de bord">
+      <span class="brand-mark" aria-hidden="true">CV</span>
+      <span class="brand-copy">CACAO-VISION<small>Supervision &amp; traçabilité</small></span>
+    </a>
+    <nav aria-label="Navigation principale">
+    <a href="#/" data-nav="dash">Tableau de bord</a>
+    <a href="#/lots" data-nav="lots">Lots</a>
+    <a class="nav-cta" href="#/nouveau" data-nav="nouveau"><span aria-hidden="true">+</span> Nouveau lot</a>
+    </nav>
+  </div>
+</header>
+<main id="app" aria-live="polite"></main>
+<footer class="site-footer">
+  <span class="footer-mark" aria-hidden="true">i</span>
+  <span>Le grade affiché est une <b>proposition</b> d’aide à la décision. La validation humaine prévaut. Seuils à confirmer (guide ARS 1000).</span>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>

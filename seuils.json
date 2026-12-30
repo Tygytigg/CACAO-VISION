@@ -1,0 +1,9 @@
+{
+  "_avertissement": "Seuils a CONFIRMER dans le guide ARS 1000 / avec un controleur qualite avant toute utilisation reelle.",
+  "humidite_max_pct": 8.0,
+  "incertaines_max_pct": 5.0,
+  "grades": [
+    {"nom": "Grade I", "moisies_max_pct": 3.0, "ardoisees_max_pct": 3.0, "statut": "a_confirmer"},
+    {"nom": "Grade II", "moisies_max_pct": null, "ardoisees_max_pct": null, "statut": "TODO_a_renseigner"}
+  ]
+}
